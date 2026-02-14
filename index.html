@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mahim ❤️ Adhora — Love Story Game</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:Segoe UI,sans-serif;background:radial-gradient(circle at center,#2a0033,#120018 70%);color:white}
+#game{position:fixed;inset:0}
+.item{position:absolute;font-size:40px;animation:rise 5s linear forwards;user-select:none}
+@keyframes rise{from{transform:translateY(110vh) scale(.6);opacity:0}20%{opacity:1}to{transform:translateY(-10vh) scale(1.4);opacity:0}}
+#hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.35);padding:10px 18px;border-radius:25px;backdrop-filter:blur(10px);font-size:15px}
+#levelText{position:fixed;top:60px;width:100%;text-align:center;font-size:20px}
+#message{position:fixed;top:32%;width:100%;text-align:center;font-size:24px;opacity:0;transition:.6s;padding:0 15px}
+.finalText{font-size:32px;opacity:0;animation:fadeIn 2s forwards, glow 2s infinite alternate}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes glow{from{text-shadow:0 0 10px #ff4fa3}to{text-shadow:0 0 25px #fff,0 0 40px #ff4fa3}}
+#start{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#ff2f92;border:none;color:white;padding:16px 28px;border-radius:40px;font-size:20px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.progress{position:fixed;bottom:0;left:0;height:6px;background:#ff4fa3;width:0%}
+</style>
+</head>
+<body>
+<audio id="music" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3d5c9a0a8c.mp3?filename=romantic-ambient-11048.mp3" type="audio/mpeg">
+</audio>
+<div id="game"></div>
+<div id="hud">Hearts: <span id="score">0</span> | Lives: <span id="life">3</span> | Time: <span id="time">0</span>s</div>
+<div id="levelText">Mahim begins his journey to Adhora</div>
+<div id="message"></div>
+<button id="start">Start Love Story ✨</button>
+<div class="progress" id="bar"></div>
+<script>
+let score=0,life=3,level=1,playing=false,target=10,time=0;
+let totalHearts=0,brokenHits=0,stars=0,startTime,choices=0;
+const game=document.getElementById('game');
+const scoreEl=document.getElementById('score');
+const lifeEl=document.getElementById('life');
+const msg=document.getElementById('message');
+const levelText=document.getElementById('levelText');
+const bar=document.getElementById('bar');
+const timeEl=document.getElementById('time');
+const music=document.getElementById('music');
+
+document.getElementById('start').addEventListener('pointerdown',startGame);
+
+function startGame(){playing=true;music.volume=0.5;music.play();document.getElementById('start').style.display='none';startTime=Date.now();timer();spawn();}
+function timer(){if(!playing)return;time=Math.floor((Date.now()-startTime)/1000);timeEl.textContent=time;setTimeout(timer,1000)}
+
+function spawn(){if(!playing)return;let el=document.createElement('div');el.className='item';let r=Math.random();
+if(level==1)el.textContent='💖';
+if(level==2)el.textContent=r<.75?'💖':'💔';
+if(level==3)el.textContent=r<.65?'💖':(r<.9?'💔':'🌟');
+if(level==4)el.textContent=r<.55?'💖':(r<.8?'💔':(r<.95?'🌟':'🔥'));
+if(level==5)el.textContent=r<.5?'💖':(r<.75?'💔':(r<.9?'🌟':'💍'));
+if(level==6)el.textContent=r<.6?'📝':(r<.85?'💖':'💔');
+if(level==7)el.textContent=r<.6?'🎁':(r<.85?'💖':'💔');
+
+el.style.left=Math.random()*90+'vw';game.appendChild(el);
+el.addEventListener('pointerdown',()=>hit(el));
+setTimeout(()=>el.remove(),4800);
+setTimeout(spawn,480-level*35);
+}
+
+function hit(el){if(!playing)return;let t=el.textContent;el.remove();
+if(t=='💖'){score++;totalHearts++;}
+if(t=='💔'){life--;brokenHits++;}
+if(t=='🌟'){score+=3;stars++;}
+if(t=='🔥'){life-=2;brokenHits++;}
+if(t=='💍'){score+=5;}
+if(t=='📝'){score+=2;choices++;}
+if(t=='🎁'){score+=4;choices++;}
+scoreEl.textContent=score;lifeEl.textContent=life;bar.style.width=(score/target*100)+'%';
+if(life<=0)return gameOver();
+if(score>=target)nextLevel();}
+
+function nextLevel(){level++;score=0;bar.style.width='0%';
+if(level==2){target=14;levelText.textContent='Getting closer to Adhora';}
+else if(level==3){target=18;levelText.textContent='Misunderstandings appear';}
+else if(level==4){target=20;levelText.textContent='Distance and challenges';}
+else if(level==5){target=22;levelText.textContent='Destiny approaches';}
+else if(level==6){target=18;levelText.textContent='Mahim writes feelings 📝';}
+else if(level==7){target=20;levelText.textContent='Preparing surprise gift 🎁';}
+else win();}
+
+function gameOver(){playing=false;music.pause();msg.style.opacity=1;msg.innerHTML='The love story paused 💔<br>Try again for Adhora';}
+
+function win(){playing=false;music.pause();msg.style.opacity=1;
+msg.innerHTML=`<b>Their Story Completed 💞</b><br><br>
+Hearts Collected: ${totalHearts}<br>
+Broken Moments: ${brokenHits}<br>
+Magic Stars: ${stars}<br>
+Romantic Actions: ${choices}<br>
+Time Taken: ${time}s<br><br>`;
+setTimeout(()=>showFinalMessage(),1500);
+}
+
+function showFinalMessage(){
+msg.innerHTML='<div class="finalText">Mahim Loves You a Lot ❤️</div>';
+setTimeout(()=>{msg.innerHTML+='<br><div class="finalText">Ishq hain apse behad 💞</div>';},2200);
+}
+</script>
+</body>
+</html>
